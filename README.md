@@ -1,5 +1,8 @@
 # Forgetting lab
 
+> **Live Demo:** [aarav-forgetting-lab.vercel.app/live.html](https://aarav-forgetting-lab.vercel.app/live.html) — Live in-browser neural network trainer & results dashboard
+
+
 Can you tell, before committing one training update, how much old knowledge it will cost? And does knowing that help?
 
 **Short answer.** For small networks that rehearse old examples, the damage an update does right away is a poor guide to the damage that is left after
