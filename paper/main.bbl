@@ -1,0 +1,115 @@
+\begin{thebibliography}{16}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aljundi et~al.(2019)Aljundi, Caccia, Belilovsky, Caccia, Lin, Charlin,
+  and Tuytelaars]{mir}
+Rahaf Aljundi, Lucas Caccia, Eugene Belilovsky, Massimo Caccia, Min Lin,
+  Laurent Charlin, and Tinne Tuytelaars.
+\newblock Online continual learning with maximally interfered retrieval.
+\newblock In \emph{NeurIPS}, 2019.
+\newblock arXiv:1908.04742.
+
+\bibitem[Bae et~al.(2024)Bae, Lin, Lorraine, and Grosse]{source}
+Juhan Bae, Wu~Lin, Jonathan Lorraine, and Roger Grosse.
+\newblock Training data attribution via approximate unrolled differentiation,
+  2024.
+\newblock arXiv:2405.12186.
+
+\bibitem[Buzzega et~al.(2020)Buzzega, Boschini, Porrello, Abati, and
+  Calderara]{der}
+Pietro Buzzega, Matteo Boschini, Angelo Porrello, Davide Abati, and Simone
+  Calderara.
+\newblock Dark experience for general continual learning: a strong, simple
+  baseline.
+\newblock In \emph{NeurIPS}, 2020.
+\newblock arXiv:2004.07211.
+
+\bibitem[Chaudhry et~al.(2019)Chaudhry, Ranzato, Rohrbach, and Elhoseiny]{agem}
+Arslan Chaudhry, Marc'Aurelio Ranzato, Marcus Rohrbach, and Mohamed Elhoseiny.
+\newblock Efficient lifelong learning with {A-GEM}.
+\newblock In \emph{ICLR}, 2019.
+\newblock arXiv:1812.00420.
+
+\bibitem[Chen et~al.(2022)Chen, Papadimitriou, and Peng]{chen}
+Xi~Chen, Christos Papadimitriou, and Binghui Peng.
+\newblock Memory bounds for continual learning, 2022.
+\newblock arXiv:2204.10830.
+
+\bibitem[Daxberger et~al.(2023)Daxberger, Swaroop, Osawa, Yokota, Turner,
+  Hern{\'a}ndez-Lobato, and Khan]{daxberger}
+Erik Daxberger, Siddharth Swaroop, Kazuki Osawa, Rio Yokota, Richard~E. Turner,
+  Jos{\'e}~Miguel Hern{\'a}ndez-Lobato, and Mohammad~Emtiyaz Khan.
+\newblock Improving continual learning by accurate gradient reconstructions of
+  the past.
+\newblock \emph{TMLR}, 2023.
+
+\bibitem[{De Lange} et~al.(2023){De Lange}, van~de Ven, and
+  Tuytelaars]{stability}
+Matthias {De Lange}, Gido van~de Ven, and Tinne Tuytelaars.
+\newblock Continual evaluation for lifelong learning: Identifying the stability
+  gap.
+\newblock In \emph{ICLR}, 2023.
+\newblock arXiv:2205.13452.
+
+\bibitem[Farajtabar et~al.(2019)Farajtabar, Azizan, Mott, and Li]{ogd}
+Mehrdad Farajtabar, Navid Azizan, Alex Mott, and Ang Li.
+\newblock Orthogonal gradient descent for continual learning, 2019.
+\newblock arXiv:1910.07104.
+
+\bibitem[Hidekel and Raviv(2026)]{hidekel}
+Ido~Nitzan Hidekel and Dan Raviv.
+\newblock Catastrophic forgetting is low-rank: A function-space theory for
+  continual adaptation, 2026.
+\newblock arXiv:2606.18024.
+
+\bibitem[Kao et~al.(2021)Kao, Jensen, van~de Ven, Bernacchia, and
+  Hennequin]{ncl}
+Ta-Chu Kao, Kristopher~T. Jensen, Gido~M. van~de Ven, Alberto Bernacchia, and
+  Guillaume Hennequin.
+\newblock Natural continual learning: success is a journey, not (just) a
+  destination.
+\newblock In \emph{NeurIPS}, 2021.
+\newblock arXiv:2106.08085.
+
+\bibitem[Kirkpatrick et~al.(2017)Kirkpatrick, Pascanu, Rabinowitz, Veness,
+  Desjardins, et~al.]{ewc}
+James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume
+  Desjardins, et~al.
+\newblock Overcoming catastrophic forgetting in neural networks.
+\newblock \emph{PNAS}, 2017.
+\newblock arXiv:1612.00796.
+
+\bibitem[Knoblauch et~al.(2020)Knoblauch, Husain, and Diethe]{knoblauch}
+Jeremias Knoblauch, Hisham Husain, and Tom Diethe.
+\newblock Optimal continual learning has perfect memory and is {NP}-hard.
+\newblock In \emph{ICML}, 2020.
+\newblock arXiv:2006.05188.
+
+\bibitem[Lai et~al.(2026)Lai, Zhao, Zhu, Cheng, Lin, Zhang, and Meng]{lor}
+Song Lai, Zhe Zhao, Fei Zhu, Ji~Cheng, Xi~Lin, Qingfu Zhang, and Gaofeng Meng.
+\newblock Beyond myopic alignment: Lookahead optimization for online
+  class-incremental learning.
+\newblock In \emph{CVPR}, 2026.
+
+\bibitem[St{\"o}rk(2026)]{stork}
+Julius St{\"o}rk.
+\newblock Interference and retention in continual learning, 2026.
+\newblock arXiv:2607.09202.
+
+\bibitem[Wang et~al.(2025)Wang, Mittal, Song, and Jia]{inrun}
+Jiachen~T. Wang, Prateek Mittal, Dawn Song, and Ruoxi Jia.
+\newblock Data {Shapley} in one training run.
+\newblock In \emph{ICLR}, 2025.
+\newblock arXiv:2406.11011.
+
+\bibitem[Yoo et~al.(2024)Yoo, Liu, Wood, and Pleiss]{lpr}
+Jason Yoo, Yunpeng Liu, Frank Wood, and Geoff Pleiss.
+\newblock Layerwise proximal replay: A proximal point method for online
+  continual learning, 2024.
+\newblock arXiv:2402.09542.
+
+\end{thebibliography}

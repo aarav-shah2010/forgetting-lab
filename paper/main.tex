@@ -1,0 +1,50 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,natbib,hyperref}
+\hypersetup{colorlinks=true,allcolors=blue!50!black}\usepackage{xcolor}\graphicspath{{../figures/}}
+\newtheorem{proposition}{Proposition}\newtheorem{remark}{Remark}
+\newcommand{\D}{\Delta}\newcommand{\tr}{^{\top}}
+\title{The damage you see is not the damage that stays:\\ valuing single updates under continued rehearsal}
+\author{Draft manuscript}\date{December 2026}
+\begin{document}\maketitle
+\input{numbers}\input{abstract}
+
+\section{Introduction}
+A continually learning network can test a proposed update before committing it. Several methods do so in some form: they replay the stored examples whose loss would rise most \citep{mir}, reject gradients that conflict with memory \citep{agem}, or gate updates by predicted interference \citep{stork}. All of these score an update by the harm it does \emph{at once}. But a network that rehearses keeps rehearsing, and rehearsal repairs harm. What matters is the harm that is left.
+
+We ask whether the first quantity predicts the second. We clone a network, apply one candidate update to the clone, continue the same rehearsal in the clone and in an untouched control, and measure the difference on held-out old data. This gives a ground truth that is usually assumed rather than measured. Our contributions are:
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{A measurement.} In small networks that rehearse to low buffer loss, even the \emph{true} immediate held-out damage of an update ranks its lasting damage poorly, and look-ahead on the rehearsed memory does not rank it at all (Section~\ref{sec:measure}).
+\item \textbf{A condition.} Immediate damage is informative to the degree that damage survives rehearsal. A small transformer in which much more damage survives shows the higher correlation this predicts (Section~\ref{sec:cond}).
+\item \textbf{A predictor and its limits.} Passing a held-out gradient through linearised rehearsal predicts lasting damage better on two of three streams, reliably only at the normal step size (Sections~\ref{sec:theory}--\ref{sec:measure}).
+\item \textbf{A negative result on algorithms.} Better prediction did not give a better learner: three methods built on it do not beat established baselines at equal memory (Section~\ref{sec:algo}).
+\end{itemize}
+
+\section{Related work}
+\textbf{Interference before an update.} MIR retrieves the stored items most harmed by a virtual step \citep{mir}. \citet{hidekel} predict task-level forgetting in closed form before training on the new task. \citet{stork} derives a quadratic interference energy and gates gradients with it, and warns that gates anchored on training data protect noise. Look-ahead training has also been proposed \citep{lor}. Predicting interference is therefore not new; we test what the prediction is worth once rehearsal continues.
+
+\textbf{Preconditioning and projection.} Layerwise proximal replay (LPR) preconditions updates with the buffer's layer inputs \citep{lpr}. Orthogonal gradient descent \citep{ogd}, natural continual learning \citep{ncl} and quadratic penalties \citep{ewc} protect old directions in other ways. \citet{daxberger} restrict a Fisher penalty to data outside memory, which is the closest relative of our complement protection.
+
+\textbf{Transient forgetting.} The stability gap \citep{stability} shows that accuracy drops at task switches and then recovers. It suggests that immediate damage is transient on average; it does not say whether immediate damage ranks updates correctly.
+
+\textbf{Attribution.} SOURCE \citep{source} attributes predictions to training data with the propagator $e^{-\tau F}$. Our filter is the same algebra run forwards. In-run Shapley values \citep{inrun} score examples by their one-step effect, the quantity we find to be a poor guide under rehearsal.
+
+We found no earlier per-update test of whether immediate damage predicts damage after rehearsal continues. That statement rests on about fifteen searches, not a systematic review.
+
+\section{Theory: what rehearsal leaves behind}\label{sec:theory}
+Let $F_M$ and $F_O$ be the Gauss--Newton matrices of the buffer loss and of the loss $L_O$ on old knowledge, and $P$ the projector onto $\mathrm{range}(F_M)$. We assume that outputs are linear in the weights, losses are quadratic in the outputs, and rehearsal is gradient flow on the buffer loss for time $\tau$. These assumptions are strong, and Section~\ref{sec:measure} shows where they fail.
+\begin{proposition}[Lasting damage]\label{p1} Run rehearsal from $\theta+\D$ and from $\theta$, and let $g_\tau=\nabla L_O$ at the control's end point. The difference in $L_O$ is
+\[V_\tau(\D)=\langle g_\tau,\D_\tau\rangle+\tfrac12\D_\tau\tr F_O\D_\tau,\qquad \D_\tau=e^{-\tau F_M}\D .\]\end{proposition}
+\begin{proof}The buffer gradient is affine, so the difference $\delta$ of the two paths obeys $\dot\delta=-F_M\delta$ with $\delta(0)=\D$. Expanding the quadratic $L_O$ at the control's end point gives the claim.\end{proof}
+At $\tau=0$ this is ordinary interference. As $\tau\to\infty$, only $(I-P)\D$ is left: the part of the update that the buffer cannot see.
+\begin{proposition}[Immediate damage does not bound lasting damage]\label{p2} Suppose $F_M\neq0$, $F_O$ is non-zero on $\mathrm{range}(F_M)$, and $g_\infty$ has a component outside $\mathrm{range}(F_M)$. Then for every $a>0$ there is an update with $V_0\ge a$ and $V_\infty=0$. Moreover, let $u\perp\mathrm{range}(F_M)$ have $V_\infty(u)>0$. If moving from $\theta+u$ within $\mathrm{range}(F_M)$ can lower $L_O$ by at least $V_0(u)$, there is an update with $V_0\le0$ and $V_\infty>0$.\end{proposition}
+\begin{proof}For the first part take $\D\in\mathrm{range}(F_M)$ with $F_O\D\ne0$ and scale it up; $V_0$ grows quadratically and $(I-P)\D=0$. For the second, let $w\in\mathrm{range}(F_M)$ achieve that decrease and take $\D=u+w$. Then $V_0(\D)\le0$, and $V_\infty(\D)=V_\infty(u)$ because $(I-P)w=0$.\end{proof}
+\begin{proposition}[Cost of full protection]\label{p3} If updates are confined to the complement of an $r$-dimensional protected subspace and $m$ examples with $c$ outputs are rehearsed, zero worst-case lasting quadratic damage requires $m(c-1)+r\ge\mathrm{rank}(F_O)$. The sharp requirement is $r\ge\mathrm{rank}\big((I-P)F_O(I-P)\big)$, which can be much larger.\end{proposition}
+\begin{proof}Each softmax example adds curvature of rank at most $c-1$. Directions neither rehearsed nor protected must lie in $\ker F_O$, whose codimension is $\mathrm{rank}(F_O)$.\end{proof}
+\begin{proposition}[Fixed capacity]\label{p4} Let tasks be independent and let answering task $t$ within tolerance need $I$ bits about it. A learner whose whole state (weights and memory) has $B$ bits stays within tolerance on at most $B/I$ tasks.\end{proposition}
+\begin{proof}The information in the state about all tasks is at least $\sum_t I=TI$ by independence, and at most $B$.\end{proof}
+Indefinite learning therefore needs growth, shared structure between tasks, or deliberate forgetting, in line with \citet{knoblauch} and \citet{chen}.
+\begin{remark}[Probe paradox] Proposition~\ref{p1} needs the held-out gradient $g_\tau$, which must be estimated from old examples that are \emph{not} rehearsed. As a constraint, $m_p$ such examples remove one direction per step. Rehearsed, the same bytes remove up to $m_p(c-1)$ directions. A signal that predicts better can thus be worth less than the memory it occupies.\end{remark}
+
+\input{experiments}
+\bibliographystyle{plainnat}\bibliography{refs}
+\end{document}

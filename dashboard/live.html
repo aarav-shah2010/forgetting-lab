@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forgetting, step by step</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f4;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e6e6e6;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--ca:#cce3fd;--cb:#fbd9c6}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--ca:#17324f;--cb:#4d2a18}}
+:root[data-theme=dark]{color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--ca:#17324f;--cb:#4d2a18}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 48px}h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}p{margin:0 0 14px;max-width:70ch}.sub{color:var(--ink2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:18px 0}.bar label{display:grid;gap:3px;font-size:13px;color:var(--ink2)}
+select,button{font:inherit;font-size:14px;min-height:36px;padding:5px 12px;border-radius:7px;border:1px solid var(--grid);background:var(--surface);color:var(--ink)}button{cursor:pointer}button.go{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+:is(select,button):focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.card{background:var(--surface);border-radius:10px;padding:16px;min-width:0}.wide{grid-column:1/-1}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:15px;margin:0 0 2px}.note{font-size:13px;color:var(--ink2);margin:0 0 10px}canvas{width:100%;display:block;border-radius:6px}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin-bottom:8px}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) 62px;gap:3px 10px;align-items:center;font-size:13px;margin:0 0 10px}.track{position:relative;height:12px}.track b{position:absolute;top:0;height:12px;border-radius:0 4px 4px 0}.track b.neg{border-radius:4px 0 0 4px}.track::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink2);opacity:.5}
+.num{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink2)}svg{width:100%;display:block}svg text{fill:var(--ink2);font-size:12px}#status{font-variant-numeric:tabular-nums}
+</style></head><body><main>
+<h1>Which skills does the next update threaten?</h1>
+<p>A small network is training in this page, live. It meets four tasks in turn, one in each corner. Before every measured update, the page clones the network, applies the update to one copy only, then lets both copies keep rehearsing from the same memory. The gap between them is the damage that <em>lasts</em>.</p>
+<div class="bar"><label>Learning rule<select id="rule"><option value="er">Replay</option><option value="gate">Replay + lasting-damage gate</option><option value="ft">No protection</option></select></label>
+<label>Memory<select id="mem"><option>8</option><option selected>24</option><option>80</option></select></label>
+<label>Rehearsal steps before measuring again<select id="hz"><option>10</option><option selected>50</option><option>150</option></select></label>
+<button class="go" id="play">Pause</button><button id="reset">Restart</button><span id="status" class="sub" role="status"></span></div>
+<div class="grid">
+<section class="card"><h2>What the network believes</h2><p class="note">Background: predicted class. Dots: training examples from tasks met so far. Ringed: held in memory.</p><canvas id="map" width="460" height="460"></canvas></section>
+<section class="card"><h2>Damage from the proposed update, by task</h2><p class="note">Change in held-out loss, averaged over the last 20 measured updates. Right of the line is harm; left is help.</p>
+<div class="key"><span><i style="background:var(--s1)"></i>Right away</span><span><i style="background:var(--s2)"></i>After rehearsal</span></div><div id="dmg"></div><p class="note" id="corr"></p></section>
+<section class="card wide"><h2>Accuracy on each task</h2><p class="note">Held-out accuracy. Vertical lines mark the start of a new task.</p><div class="key" id="lk"></div><svg id="acc" viewBox="0 0 1000 240" role="img" aria-label="Held-out accuracy of each task over training"></svg></section>
+</div></main>
+<script>
+const $=i=>document.getElementById(i),H=20,LR=.06,PER=700,T=4;let rng,W,tasks,mem,prb,step,hist,ests,recs,run=true,vgate;
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const nrm=()=>Math.sqrt(-2*Math.log(rng()+1e-12))*Math.cos(6.2832*rng());
+const C=[[-1,1],[1,1],[1,-1],[-1,-1]];
+function sample(k){const x=rng()*1.6-.8,y=rng()*1.6-.8,a=k*.9+.4,s=x*Math.cos(a)+y*Math.sin(a)+.28*Math.sin(4*(y*Math.cos(a)-x*Math.sin(a)));return{x:[C[k][0]+x,C[k][1]+y],y:(s>0)^(k&1)?1:0,k}}
+const sizes=[2,H,H,2],mk=()=>sizes.slice(0,-1).map((a,l)=>Float64Array.from({length:(a+1)*sizes[l+1]},(_,i)=>i<a*sizes[l+1]?nrm()*Math.sqrt(2/a):nrm()*.3));
+function fwd(W,x,keep){let h=x,A=[];for(let l=0;l<3;l++){const o=sizes[l+1],n=h.length,z=new Float64Array(o),w=W[l];for(let i=0;i<n;i++){const v=h[i];if(v)for(let j=0;j<o;j++)z[j]+=v*w[i*o+j]}for(let j=0;j<o;j++){z[j]+=w[n*o+j];if(l<2&&z[j]<0)z[j]=0}if(keep)A.push(h);h=z}return keep?[h,A]:h}
+const prob=z=>1/(1+Math.exp(z[0]-z[1]));
+function grad(W,B,cot){const G=W.map(w=>new Float64Array(w.length));for(let q=0;q<B.length;q++){const[z,A]=fwd(W,B[q].x,1);let d;if(cot)d=cot(q,z);else{const p=prob(z)-B[q].y;d=[-p,p]}for(let l=2;l>=0;l--){const a=A[l],o=sizes[l+1],n=a.length,g=G[l],w=W[l],e=new Float64Array(n);for(let j=0;j<o;j++){const dj=d[j]/(l==2?B.length:1);if(!dj)continue;for(let i=0;i<n;i++){g[i*o+j]+=a[i]*dj;e[i]+=w[i*o+j]*dj}g[n*o+j]+=dj}if(l)for(let i=0;i<n;i++)if(a[i]<=0)e[i]=0;d=e}}return G}
+const ax=(W,c,G)=>W.map((w,l)=>w.map((v,i)=>v+c*G[l][i])),dot=(A,B)=>A.reduce((s,a,l)=>{for(let i=0;i<a.length;i++)s+=a[i]*B[l][i];return s},0);
+const loss=(W,B)=>B.reduce((s,b)=>{const p=prob(fwd(W,b.x));return s-Math.log(Math.max(b.y?p:1-p,1e-9))},0)/B.length,acc=(W,B)=>B.filter(b=>(prob(fwd(W,b.x))>.5?1:0)==b.y).length/B.length;
+const pick=(A,n)=>Array.from({length:n},()=>A[Math.floor(rng()*A.length)]);
+function ggnvp(W,V,B){const e=1e-4,P=ax(W,e,V),M=ax(W,-e,V);const t=B.map(b=>{const a=fwd(P,b.x),c=fwd(M,b.x);return[(a[0]-c[0])/(2*e),(a[1]-c[1])/(2*e)]});return grad(W,B,(q,z)=>{const p=prob(z),h=p*(1-p)*(t[q][1]-t[q][0]);return[-h,h]})}
+function init(){rng=mul(7);W=mk();tasks=C.map((_,k)=>({tr:Array.from({length:400},()=>sample(k)),te:Array.from({length:150},()=>sample(k))}));mem=[];prb=[];step=0;hist=[];recs=[];ests=[];vgate=null}
+function update(k){const rule=$('rule').value,cap=+$('mem').value,B=pick(tasks[k].tr,8);let g=grad(W,B);
+ const old=k>0;if(old&&rule=='gate'&&prb.length){if(!vgate||step%20==0){let v=grad(W,prb);for(let i=0;i<20;i++)v=ax(v,-LR,ggnvp(W,v,pick(mem,8)));vgate=v}const c=dot(g,vgate);if(c<0)g=ax(g,-c/Math.max(dot(vgate,vgate),1e-12),vgate)}
+ if(old&&step%8==0&&mem.length>4){const hz=+$('hz').value,U=ax(W,-LR,g),d0=[],d1=[];for(let j=0;j<k;j++)d0.push(loss(U,tasks[j].te)-loss(W,tasks[j].te));let a=U,b=W;for(let i=0;i<hz;i++){const R=pick(mem,8);a=ax(a,-LR,grad(a,R));b=ax(b,-LR,grad(b,R))}for(let j=0;j<k;j++)d1.push(loss(a,tasks[j].te)-loss(b,tasks[j].te));recs.push({k,d0,d1});if(recs.length>20)recs.shift()}
+ W=ax(W,-LR,g);if(rule!='ft'&&mem.length>=8)W=ax(W,-LR,grad(W,pick(mem,8)));
+ if(step%PER>PER-2){const share=Math.floor(cap/T),pq=rule=='gate'?Math.floor(share/4):0,S=pick(tasks[k].tr,share);prb.push(...S.slice(0,pq));mem.push(...S.slice(pq))}
+ step++;if(step%PER==0)vgate=null;if(step%20==0)hist.push([step,tasks.map((t,j)=>j<=k?acc(W,t.te):null)])}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim(),COL=['--s1','--s2','--s3','--s4'],NAME=['Task 1','Task 2','Task 3','Task 4'];
+function draw(k){const c=$('map'),x=c.getContext('2d'),n=46,s=460/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const p=prob(fwd(W,[(i+.5)/n*4-2,2-(j+.5)/n*4]));x.fillStyle=css(p>.5?'--cb':'--ca');x.fillRect(i*s,j*s,s+1,s+1)}
+ const pt=(b,r)=>{x.beginPath();x.arc((b.x[0]+2)*115,(2-b.x[1])*115,r,0,7)};for(let t=0;t<=k;t++)for(const b of tasks[t].tr.slice(0,70)){pt(b,2.6);x.fillStyle=css(b.y?'--s2':'--s1');x.fill()}x.lineWidth=2;x.strokeStyle=css('--ink');for(const b of mem){pt(b,5.5);x.stroke()}
+ const R=recs.filter(r=>r.k==k),m=(f,j)=>R.length?R.reduce((s,r)=>s+r[f][j],0)/R.length:0,V=[];for(let j=0;j<k;j++)V.push([m('d0',j),m('d1',j)]);const mx=Math.max(1e-6,...V.flat().map(Math.abs)),bar=(v,c)=>`<div class="track"><b class="${v<0?'neg':''}" style="background:var(${c});width:${Math.abs(v)/mx*48}%;left:${v<0?50-Math.abs(v)/mx*48:50}%"></b></div><span class="num">${(v*1000).toFixed(2)}</span>`;
+ $('dmg').innerHTML=k==0?'<p>No earlier tasks to damage yet.</p>':V.map((v,j)=>`<div class="row"><span>${NAME[j]}</span>${bar(v[0],'--s1')}<span></span>${bar(v[1],'--s2')}</div>`).join('')+'<p class="note">Loss change in thousandths of a nat.</p>';
+ const P=R.flatMap(r=>r.d0.map((d,j)=>[d,r.d1[j]]));if(P.length>10){const f=P.filter(([a,b])=>a>0!=b>0).length;$('corr').textContent=`The two disagree on harm versus help in ${f} of ${P.length} recent measurements.`}else $('corr').textContent='';
+ const X=s=>44+s/(PER*T)*850,Y=a=>212-(a-.3)/.7*196;let g='';for(const a of[.4,.6,.8,1])g+=`<line x1="44" x2="894" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--grid)"/><text x="36" y="${Y(a)+4}" text-anchor="end">${a*100}%</text>`;for(let t=1;t<T;t++)g+=`<line x1="${X(t*PER)}" x2="${X(t*PER)}" y1="14" y2="212" stroke="var(--ink2)" opacity=".4"/>`;
+ for(let t=0;t<T;t++)g+=`<text x="${X(t*PER)+6}" y="230">Learning task ${t+1}</text>`;for(let j=0;j<=k;j++){const h=hist.filter(e=>e[1][j]!=null&&e[0]>j*PER);if(h.length>1)g+=`<polyline fill="none" stroke="var(${COL[j]})" stroke-width="2" stroke-linejoin="round" points="${h.map(e=>X(e[0])+','+Y(Math.max(.3,e[1][j]))).join(' ')}"/>`}$('acc').innerHTML=g;
+ $('lk').innerHTML=NAME.slice(0,k+1).map((n,j)=>`<span><i style="background:var(${COL[j]})"></i>${n}: ${Math.round(acc(W,tasks[j].te)*100)}%</span>`).join('');$('status').textContent=step>=PER*T?`Finished. Average accuracy ${Math.round(tasks.reduce((s,t)=>s+acc(W,t.te),0)/T*100)}%`:`Step ${step} of ${PER*T}`}
+function loop(){if(run&&step<PER*T){const t=performance.now();while(performance.now()-t<14&&step<PER*T)update(Math.floor(step/PER));draw(Math.min(T-1,Math.floor((step-1)/PER)))}requestAnimationFrame(loop)}
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'Pause':'Play'};const rs=()=>{init();run=true;$('play').textContent='Pause'};$('reset').onclick=rs;for(const i of['rule','mem','hz'])$(i).onchange=rs;init();loop();
+</script></body></html>

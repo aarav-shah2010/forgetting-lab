@@ -1,0 +1,14 @@
+\begin{tabular}{lccc}\toprule
+ & Rotated & Permuted & New classes\\\midrule
+Noise ceiling & 0.99 {\scriptsize[0.98, 0.99]} & 0.99 {\scriptsize[0.98, 0.99]} & 0.98 {\scriptsize[0.98, 0.99]}\\
+True immediate damage & 0.29 {\scriptsize[0.22, 0.37]} & 0.37 {\scriptsize[0.27, 0.48]} & 0.20 {\scriptsize[0.11, 0.29]}\\
+Look-ahead, buffer (MIR signal) & 0.02 {\scriptsize[$-$0.06, 0.09]} & $-$0.01 {\scriptsize[$-$0.17, 0.14]} & $-$0.02 {\scriptsize[$-$0.10, 0.07]}\\
+Look-ahead, held-out probe & 0.19 {\scriptsize[0.11, 0.27]} & 0.31 {\scriptsize[0.16, 0.44]} & 0.16 {\scriptsize[0.05, 0.27]}\\
+Held-out gradient, unfiltered & 0.24 {\scriptsize[0.15, 0.33]} & 0.44 {\scriptsize[0.33, 0.55]} & 0.45 {\scriptsize[0.38, 0.52]}\\
+Held-out gradient, replay-filtered & 0.60 {\scriptsize[0.53, 0.67]} & 0.45 {\scriptsize[0.32, 0.59]} & 0.66 {\scriptsize[0.59, 0.73]}\\
+Total output drift & $-$0.05 {\scriptsize[$-$0.15, 0.05]} & $-$0.02 {\scriptsize[$-$0.18, 0.14]} & $-$0.28 {\scriptsize[$-$0.37, $-$0.19]}\\
+Diagonal Fisher (EWC) & $-$0.03 {\scriptsize[$-$0.10, 0.03]} & 0.08 {\scriptsize[$-$0.11, 0.26]} & $-$0.31 {\scriptsize[$-$0.43, $-$0.18]}\\
+Energy outside buffer reach & 0.08 {\scriptsize[0.01, 0.15]} & 0.07 {\scriptsize[$-$0.00, 0.14]} & 0.28 {\scriptsize[0.16, 0.40]}\\
+\midrule Filtered probe $-$ true immediate & 0.31 {\scriptsize[0.24, 0.38]} & 0.08 {\scriptsize[$-$0.08, 0.24]} & 0.46 {\scriptsize[0.35, 0.56]}\\
+Sign flips (fraction) & 0.79 {\scriptsize[0.74, 0.84]} & 0.55 {\scriptsize[0.42, 0.67]} & 0.97 {\scriptsize[0.95, 0.99]}\\
+Size, lasting / immediate & 0.052 {\scriptsize[0.044, 0.060]} & 0.096 {\scriptsize[0.048, 0.175]} & 0.097 {\scriptsize[0.079, 0.115]}\\\bottomrule\end{tabular}

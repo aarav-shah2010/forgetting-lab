@@ -1,0 +1,6 @@
+rot 0 38.1s old loss/acc 0.910/0.773 buffer loss 0.0107
+rot 1 44.5s old loss/acc 0.980/0.771 buffer loss 0.0093
+perm 0 42.3s old loss/acc 0.696/0.823 buffer loss 0.0060
+perm 1 40.0s old loss/acc 0.720/0.819 buffer loss 0.0051
+class 0 33.8s old loss/acc 0.503/0.872 buffer loss 0.0030
+class 1 35.1s old loss/acc 0.486/0.891 buffer loss 0.0027
