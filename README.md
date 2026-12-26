@@ -50,3 +50,7 @@ similar but not bit-identical numbers on the two machines (.908 and .910 in the 
 ## Limits
 Small MLPs on MNIST variants and one 117k-weight character transformer. Baselines are re-implementations from the papers' equations; the authors' code was not run.
 No claim is made about large models or about learning forever at fixed capacity (Proposition 4 in the theory note says why that fails).
+
+---
+
+Author: [Aarav Shah](https://github.com/aarav-shah2010) (`aarav-shah2010`)
